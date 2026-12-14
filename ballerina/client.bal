@@ -50,6 +50,7 @@ public isolated client class Client {
             }
         }
         aws:logInsecureClientConfig(connectionConfig?.secureSocket, "aws.redshiftdata");
+        aws:logInsecureClientConfig(connectionConfig?.credentialProviderConfig?.secureSocket, "aws.redshiftdata");
         return self.externInit(connectionConfig);
     }
 
