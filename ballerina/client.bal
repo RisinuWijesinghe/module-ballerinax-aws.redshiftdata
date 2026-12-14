@@ -49,9 +49,13 @@ public isolated client class Client {
                 return error Error(validationResult.message(), validationResult.cause());
             }
         }
-        aws:logInsecureClientConfig(connectionConfig?.secureSocket, "aws.redshiftdata");
-        aws:logInsecureClientConfig(connectionConfig?.credentialProviderConfig?.secureSocket, "aws.redshiftdata");
-        return self.externInit(connectionConfig);
+        Error? result = self.externInit(connectionConfig);
+        if result is () {
+            // Logged only for a client that was created, once per client
+            aws:logInsecureClientConfig(connectionConfig?.secureSocket, "aws.redshiftdata");
+            aws:logInsecureClientConfig(connectionConfig?.credentialProviderConfig?.secureSocket, "aws.redshiftdata");
+        }
+        return result;
     }
 
     isolated function externInit(ConnectionConfig connectionConfig)
