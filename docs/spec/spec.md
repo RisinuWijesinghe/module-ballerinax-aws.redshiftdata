@@ -56,12 +56,16 @@ public type ConnectionConfig record {|
     Cluster|WorkGroup dbAccessConfig?;
     # Shared client settings: proxy, secureSocket, timeout, retryConfig and poolConfig
     *aws:ClientConfig;
+    # Client settings for the STS and SSO calls of the credential provider, used as given instead of the settings above
+    aws:ClientConfig credentialProviderConfig?;
 |};
 ```
 
-The `proxy`, `secureSocket`, `timeout`, `retryConfig` and `poolConfig` settings come from the shared `aws:ClientConfig` record and are all optional. They apply to the Redshift Data client and, when `auth` is an `auth:AssumeRoleConfig`, `auth:WebIdentityConfig` or `auth:SsoAuthConfig`, to the STS/SSO calls made by the credential provider. With `auth:DEFAULT_CREDENTIALS`, the SDK's default credential chain makes its own calls without these settings. Invalid values are returned as a `redshiftdata:Error` at initialization. See the [`ballerinax/aws` specification](https://github.com/ballerina-platform/module-ballerinax-aws/blob/master/docs/spec/spec.md) for details. Requires Ballerina Swan Lake Update 13 (2201.13.0) or later.
+The `proxy`, `secureSocket`, `timeout`, `retryConfig` and `poolConfig` settings come from the shared `aws:ClientConfig` record and are all optional. They apply to the Redshift Data client and, when `auth` is an `auth:AssumeRoleConfig`, `auth:WebIdentityConfig` or `auth:SsoAuthConfig` and `credentialProviderConfig` is not set, to the STS/SSO calls made by the credential provider. With `auth:DEFAULT_CREDENTIALS`, the SDK's default credential chain makes its own calls without these settings. Invalid values are returned as a `redshiftdata:Error` at initialization. See the [`ballerinax/aws` specification](https://github.com/ballerina-platform/module-ballerinax-aws/blob/master/docs/spec/spec.md) for details. Requires Ballerina Swan Lake Update 13 (2201.13.0) or later.
 
-The optional `credentialProviderConfig` field (also an `aws:ClientConfig`) gives the STS/SSO calls of the credential provider their own settings. When set, it is used as given instead of the settings above, with no field-by-field merge: a field left out gets the AWS SDK default, and `{}` means no proxy, TLS or other overrides. When not set, those calls use the settings above. It is validated at initialization and ignored for credentials that make no STS/SSO calls.
+The optional `credentialProviderConfig` field (also an `aws:ClientConfig`) gives the STS/SSO calls of the credential provider their own settings. When set, it is used as given instead of the settings above, with no field-by-field merge: a field left out gets the AWS SDK default, and `{}` means no proxy, TLS or other overrides. When not set, those calls use the settings above. It is validated at initialization and used only for the assume-role, web identity and IAM Identity Center credentials set in `auth`.
+
+Setting `secureSocket.enable` to `false` turns off all certificate checks, and setting `secureSocket.verifyHostName` to `false` skips only the host name check. Either logs a warning under the `ballerinax/aws.redshiftdata` module after the client is created; use them only for local development and testing. The same setting in `credentialProviderConfig.secureSocket` logs its own warning, whatever the `auth`.
 
 Authentication, region, and endpoint resolution are provided by the shared [`ballerinax/aws`](https://central.ballerina.io/ballerinax/aws/latest) package, so the connector behaves identically to the other AWS connectors in this area.
 

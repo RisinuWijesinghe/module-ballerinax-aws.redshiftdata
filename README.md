@@ -154,7 +154,7 @@ bal run
 
 > **Note:** Requires Ballerina Swan Lake Update 13 (2201.13.0) or later.
 
-`ConnectionConfig` also accepts the shared client settings of the [`ballerinax/aws`](https://central.ballerina.io/ballerinax/aws/latest) package (`aws:ClientConfig`), all optional. They apply to the Redshift Data client and, when `auth` is an `auth:AssumeRoleConfig`, `auth:WebIdentityConfig` or `auth:SsoAuthConfig`, to the STS/SSO calls made by the credential provider. With `auth:DEFAULT_CREDENTIALS`, the SDK's default credential chain makes its own calls without these settings:
+`ConnectionConfig` also accepts the shared client settings of the [`ballerinax/aws`](https://central.ballerina.io/ballerinax/aws/latest) package (`aws:ClientConfig`), all optional. They apply to the Redshift Data client and, when `auth` is an `auth:AssumeRoleConfig`, `auth:WebIdentityConfig` or `auth:SsoAuthConfig` and `credentialProviderConfig` is not set, to the STS/SSO calls made by the credential provider. With `auth:DEFAULT_CREDENTIALS`, the SDK's default credential chain makes its own calls without these settings:
 
 | Field | Type | Description |
 |---|---|---|
@@ -163,7 +163,7 @@ bal run
 | `timeout` | `decimal` | Connection and read timeout in seconds |
 | `retryConfig` | `aws:RetryConfig` | Retry `count`, `interval`, `maxWaitInterval` and `statusCodes` |
 | `poolConfig` | `aws:PoolConfig` | HTTP connection pool limits |
-| `credentialProviderConfig` | `aws:ClientConfig` | Settings for the STS/SSO calls of the credential provider only (assume-role, web identity and IAM Identity Center). When set, they are used as given instead of the fields above, with no field-by-field merge: a field left out gets the AWS SDK default, and `{}` means no proxy, TLS or other overrides. When not set, those calls use the fields above. Use it when the credential calls need another route, CA or timeout than Redshift Data, for example STS through a VPC endpoint while Redshift Data goes through a proxy. It is validated at initialization and ignored for credentials that make no STS/SSO calls |
+| `credentialProviderConfig` | `aws:ClientConfig` | Settings for the STS/SSO calls of the credential provider only (assume-role, web identity and IAM Identity Center). When set, they are used as given instead of the fields above, with no field-by-field merge: a field left out gets the AWS SDK default, and `{}` means no proxy, TLS or other overrides. When not set, those calls use the fields above. Use it when the credential calls need another route, CA or timeout than Redshift Data, for example STS through a VPC endpoint while Redshift Data goes through a proxy. It is validated at initialization and used only for the assume-role, web identity and IAM Identity Center credentials set in `auth` |
 
 ```ballerina
 redshiftdata:Client redshiftdata = check new ({
@@ -175,7 +175,7 @@ redshiftdata:Client redshiftdata = check new ({
 });
 ```
 
-Invalid values (for example an out-of-range proxy port, an unreadable certificate file or a negative timeout) are returned as a `redshiftdata:Error` at initialization. Setting `secureSocket.enable` to `false` disables certificate checks and logs a warning. See the [`ballerinax/aws` specification](https://github.com/ballerina-platform/module-ballerinax-aws/blob/master/docs/spec/spec.md) for the full details of each setting.
+Invalid values (for example an out-of-range proxy port, an unreadable certificate file or a negative timeout) are returned as a `redshiftdata:Error` at initialization. Setting `secureSocket.enable` to `false` turns off all certificate checks, and setting `secureSocket.verifyHostName` to `false` skips only the host name check. Either logs a warning under the `ballerinax/aws.redshiftdata` module after the client is created; use them only for local development and testing. The same setting in `credentialProviderConfig.secureSocket` logs its own warning, whatever the `auth`. See the [`ballerinax/aws` specification](https://github.com/ballerina-platform/module-ballerinax-aws/blob/master/docs/spec/spec.md) for the full details of each setting.
 
 ## Examples
 
