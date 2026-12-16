@@ -18,7 +18,6 @@
 import ballerina/constraint;
 import ballerina/jballerina.java;
 import ballerina/sql;
-import ballerinax/aws;
 
 # The AWS Redshift Data API client.
 public isolated client class Client {
@@ -49,13 +48,7 @@ public isolated client class Client {
                 return error Error(validationResult.message(), validationResult.cause());
             }
         }
-        Error? result = self.externInit(connectionConfig);
-        if result is () {
-            // Logged only for a client that was created, once per client
-            aws:logInsecureClientConfig(connectionConfig?.secureSocket, "aws.redshiftdata");
-            aws:logInsecureClientConfig(connectionConfig?.credentialProviderConfig?.secureSocket, "aws.redshiftdata");
-        }
-        return result;
+        return self.externInit(connectionConfig);
     }
 
     isolated function externInit(ConnectionConfig connectionConfig)
